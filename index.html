@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>My Daily Routine</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d24;--panel2:#222832;--text:#f4f5f7;--muted:#aab2bf;--accent:#9bd34b;--line:#303744}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#171b22,#0d0f13 65%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(680px,100%);margin:auto;padding:24px 16px 48px}
+header{padding:12px 4px 18px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.1;margin:8px 0}
+.sub{color:var(--muted);margin:0;line-height:1.5}
+.tabs{display:flex;gap:8px;margin:16px 0}
+button{font:inherit;cursor:pointer}
+.tab,.reset{border:1px solid var(--line);border-radius:13px;padding:12px 15px;background:var(--panel);color:var(--text)}
+.tab{flex:1;font-weight:700}
+.tab[aria-selected=true]{background:var(--accent);color:#17200c;border-color:var(--accent)}
+.card{background:rgba(25,29,36,.96);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}
+.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}
+.count{color:var(--accent);font-variant-numeric:tabular-nums}
+.track{height:9px;background:#303744;border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+.section{margin:20px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.task{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input{appearance:none;width:23px;height:23px;flex:0 0 23px;border:2px solid #657080;border-radius:7px;background:#14181e;margin:0;cursor:pointer}
+.task input:checked{background:var(--accent);border-color:var(--accent)}
+.task input:checked:after{content:"✓";display:block;color:#17200c;font-weight:900;text-align:center;line-height:19px}
+.task label{display:block;flex:1;cursor:pointer;line-height:1.35}
+.time{display:block;color:var(--muted);font-size:12px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.task.done label .name{text-decoration:line-through;color:#89919d}
+.actions{display:flex;justify-content:flex-end;margin-top:14px}
+.reset{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin:14px 4px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding-top:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="eyebrow">Your personal planner</div>
+ <h1>My Daily Routine ✦</h1>
+ <p class="sub">Small habits, steady progress. Choose your day and check things off as you go.</p>
+</header>
+<div class="tabs" role="tablist" aria-label="Routine type">
+ <button class="tab" id="schoolTab" role="tab" aria-selected="true">School days</button>
+ <button class="tab" id="weekendTab" role="tab" aria-selected="false">Weekends</button>
+</div>
+<section class="card" aria-live="polite">
+ <div class="progress-head"><span id="dayTitle">Monday – Friday</span><span class="count" id="count">0/0 done</span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div id="tasks"></div>
+ <div class="actions"><button class="reset" id="reset">Reset today's checklist</button></div>
+</section>
+<p class="note">Your checkmarks are saved on this device and reset automatically when the date changes. Times are flexible—family plans, homework, and rest can come first.</p>
+<footer>Made for your routine · Take it one task at a time</footer>
+</main>
+<script>
+const routines={
+ school:[
+  ["MORNING",[
+   ["7:30 AM","Wake up"],["7:35 AM","Make bed"],["7:35 AM","Brush teeth and wash face"],["7:40 AM","Get dressed"],["7:50 AM","Fix hair and apply deodorant"],["8:00 AM","Eat breakfast"],["8:10 AM","Pack backpack and grab shoes"],["8:15 AM","Leave for bus stop"],["8:40 AM","Arrive at school"]]],
+  ["SCHOOL",[
+   ["9:00 AM – 4:00 PM","Attend school"]]],
+  ["AFTER SCHOOL",[
+   ["Around 5:00 PM","Get home and eat a snack"],["5:15 PM","Complete homework"],["5:55 PM","Begin workout or movement"],["6:15 PM","Shower and freshen up"],["6:35 PM","Eat dinner"],["7:00 PM","Organize room and backpack"],["7:10 PM","Free time, VR or gaming"]]],
+  ["NIGHT",[
+   ["8:00 PM","Bedtime — TV only"]]]
+ ],
+ weekend:[
+  ["MORNING",[
+   ["7:30 AM","Wake up"],["7:35 AM","Make bed"],["7:35 AM","Brush teeth and wash face"],["7:50 AM","Get dressed and fix hair"],["8:00 AM","Eat breakfast"],["8:30 AM","Clean and organize room"],["9:00 AM","Free time"]]],
+  ["AFTERNOON",[
+   ["10:00 AM","Workout or outdoor activity"],["10:30 AM","Shower and freshen up"],["11:00 AM","Hobbies and personal projects"],["12:00 PM","Eat lunch"],["12:30 PM","Phone time"],["1:00 PM – 3:00 PM","VR session"],["3:00 PM","Snack and break"],["3:30 PM","Phone, hobbies or other free time"],["4:30 PM","Free time"]]],
+  ["EVENING",[
+   ["5:30 PM","Help around the house"],["6:00 PM","Eat dinner"],["6:30 PM","Phone or family time"],["7:00 PM","Prepare for tomorrow"],["7:15 PM","Nighttime hygiene"],["7:30 PM","Get comfortable"],["8:00 PM","Bedtime — TV only"]]]
+ ]
+};
+let current="school";
+const keyFor=(day)=>`routine-checks-${new Date().toLocaleDateString("en-CA")}-${day}`;
+function render(){
+ const host=document.getElementById("tasks");host.innerHTML="";
+ const saved=JSON.parse(localStorage.getItem(keyFor(current))||"{}");
+ let total=0,done=0;
+ routines[current].forEach(([section,items],si)=>{
+  const heading=document.createElement("div");heading.className="section";heading.textContent=section;host.appendChild(heading);
+  items.forEach(([time,name],i)=>{
+   total++;const id=`${current}-${si}-${i}`;const isDone=!!saved[id];if(isDone)done++;
+   const row=document.createElement("div");row.className="task"+(isDone?" done":"");
+   const box=document.createElement("input");box.type="checkbox";box.checked=isDone;box.id=id;
+   box.addEventListener("change",()=>{const latest=JSON.parse(localStorage.getItem(keyFor(current))||"{}");latest[id]=box.checked;localStorage.setItem(keyFor(current),JSON.stringify(latest));render()});
+   const label=document.createElement("label");label.htmlFor=id;
+   const t=document.createElement("span");t.className="time";t.textContent=time;
+   const n=document.createElement("span");n.className="name";n.textContent=name;
+   label.append(t,n);row.append(box,label);host.appendChild(row);
+  });
+ });
+ document.getElementById("count").textContent=`${done}/${total} done`;
+ document.getElementById("fill").style.width=`${total?done/total*100:0}%`;
+ document.getElementById("dayTitle").textContent=current==="school"?"Monday – Friday":"Saturday – Sunday";
+ document.getElementById("schoolTab").setAttribute("aria-selected",current==="school");
+ document.getElementById("weekendTab").setAttribute("aria-selected",current==="weekend");
+}
+document.getElementById("schoolTab").addEventListener("click",()=>{current="school";render()});
+document.getElementById("weekendTab").addEventListener("click",()=>{current="weekend";render()});
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Clear today's checkmarks for this schedule?")){localStorage.removeItem(keyFor(current));render()}});
+render();
+</script>
+</body>
+</html>
